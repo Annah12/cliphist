@@ -31,7 +31,7 @@ The application is designed to work without a cloud account, external service or
 
 No third-party packages need to be installed.
 
-### Start the application
+### Start the application (Preferably, use GitBash)
 
 On Windows:
 
