@@ -17,6 +17,7 @@ Windows 10 and 11 provide clipboard history through `Win + V`, but that feature 
 - **Private-data protection:** Detects common sensitive information and lets users replace it with reversible placeholders before sharing text.
 - **Password and token handling:** Recognises likely credentials, hides them from the history display and prevents them from being saved.
 - **Local phone bridge:** Lets a phone on the same Wi-Fi network view recent clipboard entries and send text back to the computer.
+<img width="709" height="820" alt="image" src="https://github.com/user-attachments/assets/2f52c8af-a362-4479-b921-43847791b6da" />
 
 The application is designed to work without a cloud account, external service or third-party Python package.
 
@@ -30,7 +31,7 @@ The application is designed to work without a cloud account, external service or
 
 No third-party packages need to be installed.
 
-### Start the application
+### Start the application (Preferably, use GitBash)
 
 On Windows:
 
@@ -63,6 +64,8 @@ Once the window is open, copy text normally. cliphist checks the system clipboar
 - **Search:** Filters the history as text is entered. Detected secrets are excluded from search results.
 
 The history is limited to 50 entries. When the limit is reached, the oldest unpinned entry is removed first. Pinned entries are retained.
+<img width="709" height="88" alt="image" src="https://github.com/user-attachments/assets/d601a94a-b733-405a-92b2-a10773d5d306" />
+
 
 ## Private-data protection: Copy hidden and Restore
 
@@ -93,6 +96,8 @@ Matching values are replaced with placeholders such as:
 Repeated occurrences of the same value receive the same placeholder. Different values receive different numbered placeholders within their category.
 
 The resulting text is placed on the clipboard, ready to paste into another application.
+<img width="712" height="172" alt="image" src="https://github.com/user-attachments/assets/aff61740-8dd8-448b-a868-4e0039d6469e" />
+
 
 ### 2. Restore
 
@@ -127,6 +132,8 @@ Detected secrets are represented in the desktop list as:
 ```text
 [hidden: looks like a secret]
 ```
+<img width="319" height="115" alt="image" src="https://github.com/user-attachments/assets/0eadcb2c-d63b-4c0a-a678-c3c475c14f64" />
+
 
 Their actual values are excluded from search results, excluded from persistent storage and never included on the phone bridge page.
 
@@ -272,9 +279,6 @@ Run the supplied official counter:
 ```bash
 python sprint_count.py
 ```
-
-The counter excludes blank lines, comments and designated non-source files according to the Sprint rules. It reports the counted source lines against the 300-line limit.
-
 Current verified result:
 
 ```text
@@ -290,4 +294,11 @@ AI assistance was used during development to help rewrite and review the impleme
 
 The resulting implementation was checked against the supplied test suite. The full suite was run on Windows, where all 45 tests passed. The official Sprint counter was also run to verify that the implementation remained within the 300-line limit.
 
-The final submission should be reviewed by the developer, who should be able to explain the implementation, its design decisions, its limitations and the tests used to verify it.
+## Built for Code Olympics Winter Championship 2026
+cliphist was built for the Sprint discipline during the 72-hour competition window.
+
+The goal was to build a useful, working tool within a strict implementation budget, understand the systems it depends on and make every counted line earn its place.
+
+Team: ENYI HANNAH 
+Repository: [https://github.com/Annah12/cliphist](https://github.com/Annah12/cliphist)
+Demonstration: Coming soon
