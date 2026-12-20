@@ -17,6 +17,7 @@ Windows 10 and 11 provide clipboard history through `Win + V`, but that feature 
 - **Private-data protection:** Detects common sensitive information and lets users replace it with reversible placeholders before sharing text.
 - **Password and token handling:** Recognises likely credentials, hides them from the history display and prevents them from being saved.
 - **Local phone bridge:** Lets a phone on the same Wi-Fi network view recent clipboard entries and send text back to the computer.
+<img width="709" height="820" alt="image" src="https://github.com/user-attachments/assets/2f52c8af-a362-4479-b921-43847791b6da" />
 
 The application is designed to work without a cloud account, external service or third-party Python package.
 
