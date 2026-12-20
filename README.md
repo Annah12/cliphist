@@ -1,87 +1,293 @@
 # cliphist
 
-**Discipline: Sprint** (300 lines, standard library only). 273 lines by the official `sprint_count.py`.
+**Discipline: Sprint**  
+**Language:** Python 3.9+  
+**Dependencies:** Python standard library only  
+**Sprint limit:** 300 counted lines  
+**Current count:** 294 lines, measured by the official `sprint_count.py`
 
 ## The problem
 
-A laptop clipboard holds one item. Copy a second thing and the first is gone. Phones keep several, desktops do not.
-cliphist is a small window that remembers what you copy, so you can pick one or several items and paste them anywhere.
-Windows 10 and 11 already have a history on Win+V. cliphist works the same on Windows, macOS and Linux, and adds three
-things Win+V does not do: hiding private details before you paste, a local phone bridge, and automatic handling of passwords.
+A laptop clipboard normally holds one item at a time. Copy something new and the previous item is gone. Phones make it easy to keep several copied items, but desktop clipboard workflows are often more limited.
 
-## Run it
+Windows 10 and 11 provide clipboard history through `Win + V`, but that feature is not available in the same way across operating systems. It also does not provide a built-in way to hide private information before sharing copied text or move clipboard content between a computer and a phone.
 
-Needs Python 3.9 or newer. Nothing to install: it uses `tkinter`, which ships with Python.
+**cliphist** is a lightweight desktop clipboard manager that keeps a searchable history of copied text. It works across Windows, macOS and Linux, and adds three capabilities:
 
-    python3 cliphist.py              # on Windows type: python cliphist.py
-    python3 cliphist.py --phone      # also turn on the phone bridge (see below)
+- **Private-data protection:** Detects common sensitive information and lets users replace it with reversible placeholders before sharing text.
+- **Password and token handling:** Recognises likely credentials, hides them from the history display and prevents them from being saved.
+- **Local phone bridge:** Lets a phone on the same Wi-Fi network view recent clipboard entries and send text back to the computer.
 
-Linux only: if you see "No module named tkinter", run `sudo apt install python3-tk` first.
+The application is designed to work without a cloud account, external service or third-party Python package.
 
-Keep the window open, copy things as you normally do, and they appear in the list (newest first).
+## Running cliphist
 
-- **Copy selected** (or double-click, or Enter): puts the chosen item back on the clipboard. Select several (Ctrl-click or
-  Shift-click) and they are joined, oldest first, one per line, so you can paste five copied things in one go.
-- **Pin / unpin** keeps an item and saves it across restarts. **Delete** and **Clear all** remove items (pinned items stay).
-- The search box filters the list as you type.
+### Requirements
 
-## Twist 1: Copy hidden (safe paste into AI chats)
+- Python 3.9 or newer.
+- `tkinter`, which provides the desktop interface.
+- A desktop environment capable of displaying a Tk window.
 
-Pasting an email thread or a log into an AI chat or a shared channel leaks names, numbers and keys. Select items and press
-**Copy hidden**: emails, phone numbers, card numbers (confirmed with the Luhn check), IP addresses, API keys and private key
-blocks are swapped for placeholders such as `[EMAIL_1]` and `[CARD_1]`. The same value always gets the same placeholder.
+No third-party packages need to be installed.
 
-Then paste into the chat, copy the reply, and press **Restore**: every placeholder in the reply turns back into the real value.
-The swaps live in memory only. They are never written to disk and are gone when the window closes.
+### Start the application
 
-Things that only look private are left alone: dates, short numbers, 16-digit order numbers that fail the card check, and
-addresses like 999.1.1.1. Redaction errs on the side of hiding, so a long digit string may sometimes be hidden as a phone number.
+On Windows:
 
-## Twist 2: Phone bridge
+```bash
+python cliphist.py
+```
 
-Run `python3 cliphist.py --phone`. The window shows an address such as `http://192.168.1.20:8765/Qx7...`. Open it on your phone
-(same Wi-Fi). You see your laptop's clipboard history with a **Copy** button on each item, and a box to **Send** text the other
-way: it lands on your laptop clipboard, ready to paste with Ctrl+V. No cloud, no account, no install on the phone.
+On macOS and Linux:
 
-It is off unless you ask for it. The random token in the address is the only key, so it only works for someone who has the
-address; wrong or missing tokens get a 404, uploads over 100 KB are refused, copied text is escaped so it cannot run as HTML,
-and secrets are never shown on the page. The connection is plain HTTP on your own network, so use it on a network you trust.
-Windows may ask whether to allow Python through the firewall: allow it on private networks only.
+```bash
+python3 cliphist.py
+```
 
-## Passwords never sit in the history
+On some Linux distributions, `tkinter` is packaged separately. If Python reports `No module named tkinter`, install it with:
 
-Anything that looks like a password, an AWS key, a GitHub or Slack token or a private key is shown as
-`[hidden: looks like a secret]`, left out of search and of the phone page, never saved to disk, and removed after 60 seconds
-(and cleared from the clipboard too if it is still there).
+```bash
+sudo apt install python3-tk
+```
 
-## Check every claim
+Once the window is open, copy text normally. cliphist checks the system clipboard periodically and adds new text to the history, with the newest entry at the top.
 
-    python -m unittest discover -s tests -v      # 45 tests, one command (use python3 on Mac and Linux)
-    python sprint_count.py                       # the official Sprint line counter
+### Clipboard history controls
 
-The tests cover the history (order, repeats, limits, pins, search, merge, Unicode), secret handling, storage (restart,
-damaged and unwritable files), redaction (every kind, same-value placeholders, round trip, things that must not be hidden,
-a private key block, regex characters, hostile and huge input such as a 1 MB block of text), the phone bridge over real HTTP
-(page, escaping, secrets hidden, wrong tokens, uploads, oversize and malformed requests, busy port), and end-to-end tests in a
-real window: copy twice and paste both, hide then restore a reply, and text arriving from the phone.
-The window tests need a screen. On a machine without one they are skipped and the other tests still run.
+- **Copy selected:** Copies the selected entry back to the system clipboard.
+- **Double-click or Enter:** Copies the selected entry.
+- **Multiple selections:** Select several entries with Ctrl-click or Shift-click. They are joined with newline characters in their original copy order, so they can be pasted together.
+- **Pin / unpin:** Keeps important entries in the history and preserves them across restarts.
+- **Delete:** Removes the selected entries.
+- **Clear all:** Removes unpinned entries while retaining pinned ones.
+- **Search:** Filters the history as text is entered. Detected secrets are excluded from search results.
 
-## Decisions
+The history is limited to 50 entries. When the limit is reached, the oldest unpinned entry is removed first. Pinned entries are retained.
 
-- **Logic apart from the window.** `History`, `Vault` and `start_bridge` have no GUI code, so almost everything is tested without a screen.
-- **Polling, not hooks.** Tk has no clipboard-changed event that works everywhere, so the clipboard is read a few times a second.
-- **The server never touches the window.** Text from the phone goes into a queue that the window reads, because Tk is not thread-safe.
-- **Bounded patterns.** Every redaction pattern has length limits, found by testing: an unbounded email pattern froze on a block of 1,000,000 letters.
-- **Secrets and redaction are heuristics.** Both are tested, but neither is perfect.
+## Private-data protection: Copy hidden and Restore
 
-## Limits, stated plainly
+Sharing copied text with an AI assistant, a colleague or a public channel can expose information that was never intended to leave its original context. An email thread, for example, may contain addresses, phone numbers, payment details or API credentials.
 
-- Text only. Copied images and files are not kept.
-- The window must stay open to record. There is no tray icon and no global hotkey, because those need system-specific code.
-- On Linux, text copied from this window can vanish when it closes. Keep it open while you paste.
-- Detection will miss some secrets (for example a password containing `/`) and may hide a few harmless strings.
-- The phone page copies with the browser's standard copy command, which works on common phone browsers but not on every one.
+cliphist provides a reversible redaction workflow for this problem.
+
+### 1. Copy hidden
+
+Select one or more history entries and click **Copy hidden**.
+
+The application checks the selected text for:
+
+- Email addresses.
+- Phone numbers.
+- Payment-card-like numbers, with a Luhn checksum check.
+- IPv4 addresses.
+- Recognised API keys, access tokens and private-key blocks.
+
+Matching values are replaced with placeholders such as:
+
+```text
+[EMAIL_1]
+[CARD_1]
+[SECRET_1]
+```
+
+Repeated occurrences of the same value receive the same placeholder. Different values receive different numbered placeholders within their category.
+
+The resulting text is placed on the clipboard, ready to paste into another application.
+
+### 2. Restore
+
+After sharing the redacted text, copy the response back to the clipboard and click **Restore**.
+
+cliphist replaces recognised placeholders with their original values. This allows a response containing placeholders to be restored without manually looking up and replacing each value.
+
+The original-value mappings are kept in memory by the `Vault` class. They are not written to the history file and are lost when the application closes.
+
+### Detection limitations
+
+Redaction uses pattern matching and heuristics, not a perfect understanding of context.
+
+For example, a long number that fails the card checksum may still be treated as a phone number if it matches the phone-number pattern. Some harmless text may therefore be hidden, while some sensitive values may not be detected.
+
+Always review redacted text before sharing it. Do not treat automatic detection as a guarantee that all private information has been removed.
+
+## Automatic handling of passwords and secrets
+
+Some copied values should not remain in clipboard history at all.
+
+cliphist checks copied text for recognised credential formats, including:
+
+- AWS access keys.
+- GitHub tokens.
+- Slack tokens.
+- Private-key blocks.
+- Other random-looking strings that meet the application's high-entropy heuristic.
+
+Detected secrets are represented in the desktop list as:
+
+```text
+[hidden: looks like a secret]
+```
+
+Their actual values are excluded from search results, excluded from persistent storage and never included on the phone bridge page.
+
+Secret entries expire after 60 seconds. If an expiring secret is still the current clipboard content, cliphist also clears the clipboard.
+
+This detection is heuristic. It can miss unusual credentials and may occasionally classify a harmless random-looking string as a secret.
+
+## Phone bridge
+
+cliphist can share clipboard history with a phone on the same local Wi-Fi network.
+
+Start the application with:
+
+On Windows:
+
+```bash
+python cliphist.py --phone
+```
+
+On macOS and Linux:
+
+```bash
+python3 cliphist.py --phone
+```
+
+The application starts its normal desktop window and an optional local HTTP server on port `8765`. It displays an address containing the computer's local network IP address and a randomly generated access token.
+
+Open that address in a browser on your phone.
+
+### What the phone page can do
+
+The page provides two functions:
+
+1. **Receive from the computer:** View up to the 20 most recent non-secret clipboard entries and copy an individual entry using its Copy button.
+2. **Send to the computer:** Enter text in the form and submit it. The text is passed to the desktop application, added to clipboard history and placed on the computer's clipboard, ready to paste.
+
+No mobile application, account or cloud service is required.
+
+### Security and network behaviour
+
+The bridge is disabled unless `--phone` is supplied.
+
+Access to the page requires the randomly generated token in its URL. Requests with an incorrect or missing token receive a 404 response. The server also uses constant-time token comparison.
+
+Additional protections include:
+
+- Text displayed on the phone page is HTML-escaped to prevent copied content from being interpreted as executable markup.
+- Detected secrets are excluded from the page.
+- Uploads larger than 100,000 bytes are rejected.
+- Text received from the phone is passed to a queue. The desktop window processes that queue on its own GUI thread rather than allowing the HTTP server thread to manipulate Tkinter directly.
+
+The bridge uses plain HTTP, not HTTPS. Its token protects access to the page, but traffic is not encrypted. Use it only on a network you trust and do not share the tokenised address with other people.
+
+On Windows, the firewall may ask whether Python should be allowed to accept connections. Allow access on private networks only.
+
+## Where clipboard history is stored
+
+The application stores persistent history in:
+
+```text
+~/.cliphist.json
+```
+
+This is inside the current user's home directory.
+
+The stored entries include their text and pin status. Detected secrets are excluded before data is written.
+
+If the storage file is damaged or contains unexpected data, cliphist starts with an empty history rather than stopping the application. If the storage location cannot be written to, clipboard use can continue without persistence.
+
+Pinned entries survive normal restarts because they are saved with the rest of the non-secret history.
+
+## Engineering decisions
+
+### Separate history logic from the interface
+
+The `History` and `Vault` classes handle clipboard history and reversible redaction independently of the Tkinter window. The phone bridge is also implemented separately through `start_bridge`.
+
+This separation makes it possible to test most of the application's behaviour without opening a desktop window.
+
+### Polling instead of platform-specific clipboard hooks
+
+Clipboard-change notifications are not consistently available across the supported desktop environments through Tkinter.
+
+cliphist therefore polls the clipboard every 400 milliseconds. This keeps the implementation portable and avoids relying on operating-system-specific hooks.
+
+### Keep Tkinter operations on the GUI thread
+
+Tkinter is not thread-safe. The HTTP server runs separately so it can respond to phone requests without blocking the desktop interface.
+
+When text arrives from the phone, the server places it in a thread-safe queue. The desktop application's polling loop reads that queue and performs clipboard and interface operations on the GUI thread.
+
+### Bound pattern matching
+
+Sensitive-data patterns need to handle long and potentially hostile input without making the application unresponsive.
+
+The redaction patterns use bounded lengths where appropriate. Tests include very large input, including a one-million-character block, to check that matching completes in a reasonable time.
+
+### Keep temporary redaction mappings out of storage
+
+The `Vault` holds original values and their placeholders in memory only. This makes restoration possible during the current session without writing the original private values to the persistent history file.
+
+### Treat detection as a heuristic
+
+Credential detection and redaction cannot identify every possible sensitive value. The implementation combines known token formats, pattern matching, a Luhn check for card-like numbers and an entropy-based heuristic.
+
+The tests cover both values that should be detected and examples that should remain unchanged.
+
+## Known limitations
+
+- **Text only:** Clipboard images and files are not stored.
+- **Application must remain open:** Clipboard monitoring stops when the window closes.
+- **No global hotkey or system tray:** These would require additional platform-specific handling.
+- **Linux clipboard behaviour:** Depending on the desktop environment, text copied from the application may no longer be available after it closes. Keep cliphist open while using copied content.
+- **Detection is not perfect:** Some credentials may be missed, and harmless text may occasionally be classified as sensitive.
+- **Local HTTP only:** The phone bridge does not encrypt network traffic.
+- **Browser compatibility:** The phone page uses the browser's standard copy mechanism. It works on common mobile browsers, but behaviour may vary.
+
+## Testing
+
+Run the complete test suite from the project directory:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+On macOS and Linux, use `python3` if that is the command for your Python installation.
+
+The test suite contains 45 tests covering:
+
+- **Clipboard history:** Ordering, repeated copies, limits, pinning, deletion, clearing, searching, merging and Unicode text.
+- **Secret handling:** Recognised credentials, hidden values, exclusion from search and storage, and expiration.
+- **Storage:** Persistence across restarts, damaged files and unwritable locations.
+- **Redaction:** Sensitive-value detection, Luhn validation, consistent placeholders, restoration, invalid values, regex characters and large or hostile input.
+- **Phone bridge:** HTTP page delivery, HTML escaping, token validation, secret exclusion, uploads and busy-port handling.
+- **Desktop integration:** Clipboard copying, restoration, secret expiration and text received from the phone.
+
+The desktop integration tests require a working graphical display. On systems without one, those tests may be skipped while the remaining tests run.
+
+### Sprint line counter
+
+Run the supplied official counter:
+
+```bash
+python sprint_count.py
+```
+
+The counter excludes blank lines, comments and designated non-source files according to the Sprint rules. It reports the counted source lines against the 300-line limit.
+
+Current verified result:
+
+```text
+294  cliphist.py
+294  TOTAL of 300: inside the limit
+```
+
+The implementation is within the Sprint limit, with six counted lines remaining.
 
 ## How AI tools were used
 
-(Fill in at submission: which parts you wrote, which an AI assistant helped with, and how you checked them.)
+AI assistance was used during development to help rewrite and review the implementation, explain technical decisions, and prepare the documentation.
+
+The resulting implementation was checked against the supplied test suite. The full suite was run on Windows, where all 45 tests passed. The official Sprint counter was also run to verify that the implementation remained within the 300-line limit.
+
+The final submission should be reviewed by the developer, who should be able to explain the implementation, its design decisions, its limitations and the tests used to verify it.
