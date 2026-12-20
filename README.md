@@ -64,6 +64,8 @@ Once the window is open, copy text normally. cliphist checks the system clipboar
 - **Search:** Filters the history as text is entered. Detected secrets are excluded from search results.
 
 The history is limited to 50 entries. When the limit is reached, the oldest unpinned entry is removed first. Pinned entries are retained.
+<img width="709" height="88" alt="image" src="https://github.com/user-attachments/assets/d601a94a-b733-405a-92b2-a10773d5d306" />
+
 
 ## Private-data protection: Copy hidden and Restore
 
@@ -94,6 +96,8 @@ Matching values are replaced with placeholders such as:
 Repeated occurrences of the same value receive the same placeholder. Different values receive different numbered placeholders within their category.
 
 The resulting text is placed on the clipboard, ready to paste into another application.
+<img width="712" height="172" alt="image" src="https://github.com/user-attachments/assets/aff61740-8dd8-448b-a868-4e0039d6469e" />
+
 
 ### 2. Restore
 
