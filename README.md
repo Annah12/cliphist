@@ -279,9 +279,6 @@ Run the supplied official counter:
 ```bash
 python sprint_count.py
 ```
-
-The counter excludes blank lines, comments and designated non-source files according to the Sprint rules. It reports the counted source lines against the 300-line limit.
-
 Current verified result:
 
 ```text
@@ -297,4 +294,11 @@ AI assistance was used during development to help rewrite and review the impleme
 
 The resulting implementation was checked against the supplied test suite. The full suite was run on Windows, where all 45 tests passed. The official Sprint counter was also run to verify that the implementation remained within the 300-line limit.
 
-The final submission should be reviewed by the developer, who should be able to explain the implementation, its design decisions, its limitations and the tests used to verify it.
+## Built for Code Olympics Winter Championship 2026
+cliphist was built for the Sprint discipline during the 72-hour competition window.
+
+The goal was to build a useful, working tool within a strict implementation budget, understand the systems it depends on and make every counted line earn its place.
+
+Team: ENYI HANNAH 
+Repository: [https://github.com/Annah12/cliphist](https://github.com/Annah12/cliphist)
+Demonstration: Coming soon
