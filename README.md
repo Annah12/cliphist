@@ -132,6 +132,8 @@ Detected secrets are represented in the desktop list as:
 ```text
 [hidden: looks like a secret]
 ```
+<img width="319" height="115" alt="image" src="https://github.com/user-attachments/assets/0eadcb2c-d63b-4c0a-a678-c3c475c14f64" />
+
 
 Their actual values are excluded from search results, excluded from persistent storage and never included on the phone bridge page.
 
