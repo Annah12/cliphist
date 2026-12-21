@@ -301,4 +301,6 @@ The goal was to build a useful, working tool within a strict implementation budg
 
 Team: ENYI HANNAH 
 Repository: [https://github.com/Annah12/cliphist](https://github.com/Annah12/cliphist)
-Demonstration: Coming soon
+Demonstration: [Watch Demo](
+https://youtu.be/LRp5rX3JNmE
+)
